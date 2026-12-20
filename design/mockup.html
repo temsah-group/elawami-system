@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العوامي لقطع غيار السيارات — تصميم مبدئي للسيستم</title>
+<style>
+:root{
+  --brand:#2f7d55; --brand-d:#23633f; --brand-l:#e8f2ec; --brand-ink:#fff;
+  --ink:#24313a; --ink2:#6c7881; --line:#e4e7e1; --bg:#f4f5f1; --card:#ffffff; --soft:#f8f9f6; --hover:#f1f4ef;
+  --red:#b9473c; --red-l:#fbeeec; --amber:#a86b12; --amber-l:#fcf3e3; --blue:#3a6da5; --blue-l:#eaf1f9;
+  --shadow:0 1px 2px rgba(30,40,35,.04),0 2px 8px rgba(30,40,35,.04);
+  --r:14px;
+}
+body.dark{
+  --brand:#4caf7d; --brand-d:#7ccb9f; --brand-l:#1e3529; --brand-ink:#0f1a14;
+  --ink:#e2e7e4; --ink2:#95a39b; --line:#2a3530; --bg:#121916; --card:#18211d; --soft:#1c2621; --hover:#202c26;
+  --red:#e2796d; --red-l:#3a2320; --amber:#e0a84e; --amber-l:#352a17; --blue:#7fa9dc; --blue-l:#1b2836;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:1rem;line-height:1.55}
+a{color:var(--brand)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink)}
+.hidden{display:none!important}
+svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 70% 20%,#e3efe6,transparent 60%),var(--bg)}
+.login-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:36px 40px;width:440px;box-shadow:0 20px 50px rgba(30,60,40,.10)}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo .mark{width:48px;height:48px;border-radius:14px;background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.logo h1{margin:0;font-size:1.3rem}
+.logo small{color:var(--ink2)}
+.users-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 16px}
+.upick{border:2px solid var(--line);border-radius:14px;padding:16px;text-align:center;background:var(--card);cursor:pointer;transition:.15s}
+.upick:hover{border-color:#b9d4c2}
+.upick.sel{border-color:var(--brand);background:var(--brand-l)}
+.upick .av{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
+.upick b{display:block}.upick span{color:var(--ink2);font-size:.85rem}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:.88rem;color:var(--ink2);font-weight:600}
+.inp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);width:100%;transition:border .15s,box-shadow .15s}
+.inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-l)}
+.inp[readonly]{background:var(--soft)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.btn.pri:hover{filter:brightness(1.06)}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:8px}
+.btn.lg{padding:14px 20px;font-size:1.1rem;border-radius:12px}
+.btn.icon{padding:8px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.w100{width:100%}
+/* ---------- layout ---------- */
+#app{display:flex;min-height:100vh}
+aside{width:250px;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside .logo{padding:18px 18px 14px;margin:0}
+aside .logo .mark{width:40px;height:40px;font-size:19px;border-radius:12px}
+aside .logo h1{font-size:1.05rem}
+nav{padding:6px 12px;flex:1;overflow:auto}
+nav .grp{font-size:.75rem;color:var(--ink2);margin:16px 10px 6px;font-weight:700;letter-spacing:.3px}
+nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer;margin-bottom:2px;transition:background .15s}
+nav a:hover{background:var(--hover)}
+nav a.on{background:var(--brand-l);color:var(--brand-d)}
+nav a .ic{display:flex;color:var(--ink2)}
+nav a.on .ic{color:var(--brand)}
+nav a .ic svg.i{width:20px;height:20px}
+nav a .kbd{margin-right:auto;font-size:.7rem;color:var(--ink2);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 6px;font-weight:600}
+aside .foot{padding:14px 18px;border-top:1px solid var(--line);font-size:.88rem;color:var(--ink2);display:flex;align-items:center;gap:10px}
+aside .foot .av{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+aside .foot a{color:var(--red);cursor:pointer;font-size:.8rem}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);padding:16px 28px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h2{margin:0;font-size:1.45rem;font-weight:700}
+header .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--brand-l);color:var(--brand-d);border-color:transparent}
+.chip.r{background:var(--red-l);color:var(--red);border-color:transparent}
+.chip.a{background:var(--amber-l);color:var(--amber);border-color:transparent}
+.chip.b{background:var(--blue-l);color:var(--blue);border-color:transparent}
+.tgl{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.tgl button{border:0;background:none;padding:6px 11px;font-weight:700;color:var(--ink2)}
+.tgl button:hover{background:var(--hover)}
+.content{padding:8px 28px 28px;flex:1}
+.demo-bar{background:var(--amber-l);padding:7px 28px;font-size:.82rem;color:var(--amber);display:flex;gap:10px;align-items:center}
+.demo-bar button{border:1px solid currentColor;background:transparent;border-radius:6px;padding:1px 10px;color:inherit}
+/* ---------- cards / grid ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 14px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.card h3 svg.i{color:var(--ink2)}
+.card h3 .sp{flex:1}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.kpi .lbl{color:var(--ink2);font-size:.9rem;font-weight:600}
+.kpi .val{font-size:1.75rem;font-weight:700;margin-top:6px;letter-spacing:-.3px}
+.kpi .sub{font-size:.82rem;color:var(--ink2);margin-top:2px}
+.kpi.green .val{color:var(--brand)}.kpi.red .val{color:var(--red)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.quick button{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);font-weight:700;font-size:1.05rem;text-align:right;box-shadow:var(--shadow);transition:transform .12s,border .12s}
+.quick button:hover{border-color:var(--brand);transform:translateY(-1px)}
+.quick button .qi{width:44px;height:44px;border-radius:12px;background:var(--brand-l);color:var(--brand);display:flex;align-items:center;justify-content:center}
+.quick button .qi svg.i{width:22px;height:22px}
+.quick button small{display:block;font-weight:500;color:var(--ink2);font-size:.8rem}
+.quick button.main{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.quick button.main .qi{background:rgba(255,255,255,.18);color:var(--brand-ink)}
+.quick button.main small{color:inherit;opacity:.8}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{background:var(--soft);color:var(--ink2);font-size:.8rem;font-weight:700;text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{border-top-right-radius:10px}th:last-child{border-top-left-radius:10px}
+td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hover)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--ink2)}
+.mono{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed;color:var(--ink2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{background:var(--blue-l);color:var(--blue);border-radius:12px;padding:12px 16px;font-size:.9rem;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
+.note svg.i{margin-top:3px}
+.note b{font-weight:800}
+.new{background:#7b5bd6;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:10px;font-weight:700;margin-inline-start:4px;vertical-align:middle}
+/* ---------- POS ---------- */
+.pos{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.search-wrap{position:relative}
+.search-wrap svg.i{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--ink2);pointer-events:none}
+.search-wrap .inp{padding:16px 50px 16px 16px;font-size:1.15rem;border-radius:12px;border-width:2px}
+.results{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.14);z-index:20;max-height:360px;overflow:auto;margin-top:6px}
+.res{display:grid;grid-template-columns:60px 1fr auto auto;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.res:hover,.res.act{background:var(--brand-l)}
+.res .nm{font-weight:700}
+.res .fit{font-size:.8rem;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);padding:3px;gap:3px}
+.seg button{white-space:nowrap;border:0;background:none;padding:7px 14px;font-weight:700;color:var(--ink2);border-radius:8px}
+.seg button.on{background:var(--card);color:var(--brand-d);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.qty button{border:0;background:var(--soft);width:32px;height:32px;font-weight:800;font-size:1rem}
+.qty button:hover{background:var(--brand-l)}
+.qty span{min-width:34px;text-align:center;font-weight:700}
+.sum-line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.sum-line.big{font-size:1.6rem;font-weight:800;border:0;padding:14px 0 10px;color:var(--brand)}
+.sum-line.big span:first-child{font-size:1.05rem;color:var(--ink2);font-weight:700}
+.empty{text-align:center;color:var(--ink2);padding:56px 10px}
+.empty svg.i{width:44px;height:44px;display:block;margin:0 auto 10px;opacity:.4}
+.x{border:0;background:none;color:var(--ink2);opacity:.5;padding:4px}
+.x:hover{color:var(--red);opacity:1}
+.stock-badge{white-space:nowrap}
+/* ---------- modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,20,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border-radius:18px;width:640px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 25px 70px rgba(0,0,0,.3)}
+.modal .mh{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.modal .mh h3{margin:0;font-size:1.1rem;flex:1}
+.modal .mb{padding:22px}
+.modal .mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.fgrid .full{grid-column:1/-1}
+.receipt{width:300px;margin:0 auto;border:1px dashed #bbb;padding:14px;font-size:12px;background:#fff;color:#222;border-radius:4px}
+.receipt h4{margin:0;text-align:center;font-size:15px}
+.receipt .c{text-align:center}
+.receipt table td,.receipt table th{padding:4px 2px;font-size:11px;background:none;color:#222;border-color:#ddd}
+.receipt hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.wa-prev{background:#e9e3da;border-radius:12px;padding:14px}
+.wa-msg{background:#dcf8c6;color:#222;border-radius:8px;padding:10px 12px;white-space:pre-line;font-size:13px;max-width:320px;margin-inline-start:auto}
+.bars{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:10px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars .b i{display:block;width:100%;background:var(--brand);border-radius:6px 6px 2px 2px;min-height:2px}
+.bars .b i.p{background:color-mix(in srgb,var(--brand) 40%,transparent)}
+.bars .b span{font-size:.78rem;color:var(--ink2)}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--ink2);font-weight:500}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+.perm td:not(:first-child),.perm th:not(:first-child){text-align:center}
+input[type=checkbox]{accent-color:var(--brand);width:17px;height:17px;vertical-align:middle}
+.lock{color:var(--ink2);font-size:.85rem;display:flex;gap:6px;align-items:center}
+.diff-pos{color:var(--brand);font-weight:700}.diff-neg{color:var(--red);font-weight:700}
+.alert-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.alert-row:last-child{border:0}
+.alert-row svg.i{color:var(--ink2)}
+.alert-row .sp{flex:1}
+.bar-bg{background:var(--soft);border-radius:6px;height:8px;border:1px solid var(--line)}
+body.staff .owner-only{display:none!important}
+.staff-only{display:none}
+body.staff .staff-only{display:block}
+body.staff .kpi.staff-only{display:block}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="login-box">
+    <div class="logo"><div class="mark">ع</div><div><h1>العوامي لقطع غيار السيارات</h1><small>الفرع الرئيسي — شارع الغابة أمام الكرافانات</small></div></div>
+    <p class="muted" style="margin:18px 0 18px">سجّل دخولك عشان تبدأ الشغل</p>
+    <div class="field"><label>اسم المستخدم</label><input class="inp" id="lu" value="admin" autocomplete="username" style="direction:ltr;text-align:right"></div>
+    <div class="field"><label>كلمة السر</label>
+      <div style="position:relative"><input class="inp" id="lp" type="password" value="12345678" style="padding-left:44px"><button type="button" class="x" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.7" onclick="const i=document.getElementById('lp');i.type=i.type==='password'?'text':'password'" title="إظهار كلمة السر"><i data-i="eye"></i></button></div></div>
+    <div id="lerr" class="hidden" style="background:var(--red-l);color:var(--red);border-radius:10px;padding:9px 12px;font-size:.88rem;margin-bottom:12px">اسم المستخدم أو كلمة السر غلط</div>
+    <p class="muted" style="font-size:.8rem;margin:-4px 0 14px">للتجربة: <b class="mono">admin</b> = صاحب المحل • <b class="mono">ahmed</b> = بائع (أي كلمة سر)</p>
+    <div class="field"><label>الوردية</label><select class="inp"><option>فتح وردية جديدة — رصيد الدرج أول اليوم: 500 ج.م</option></select></div>
+    <button class="btn pri lg w100" onclick="login()">تسجيل الدخول</button>
+    <p class="muted" style="font-size:12px;text-align:center;margin:14px 0 0">بيشتغل على جهاز المحل من غير إنترنت • نسخة احتياطية تلقائية كل يوم</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="logo"><div class="mark">ع</div><div><h1>العوامي</h1><small>قطع غيار ألماني</small></div></div>
+    <nav id="nav">
+      <a data-s="home" class="on"><span class="ic"><i data-i="home"></i></span>الرئيسية</a>
+      <div class="grp">البيع</div>
+      <a data-s="pos"><span class="ic"><i data-i="cart"></i></span>فاتورة بيع<span class="kbd">F1</span></a>
+      <a data-s="returns"><span class="ic"><i data-i="undo"></i></span>مرتجع<span class="kbd">F2</span></a>
+      <a data-s="invoices"><span class="ic"><i data-i="receipt"></i></span>سجل الفواتير</a>
+      <a data-s="customers"><span class="ic"><i data-i="users"></i></span>العملاء والورش</a>
+      <div class="grp">المخزن</div>
+      <a data-s="items"><span class="ic"><i data-i="box"></i></span>الأصناف والمخزن<span class="kbd">F3</span></a>
+      <a data-s="count" class="owner-only"><span class="ic"><i data-i="clipboard"></i></span>الجرد</a>
+      <div class="grp owner-only">المشتريات</div>
+      <a data-s="purchases" class="owner-only"><span class="ic"><i data-i="truck"></i></span>فاتورة وارد</a>
+      <a data-s="suppliers" class="owner-only"><span class="ic"><i data-i="building"></i></span>الموردين</a>
+      <div class="grp">الخزنة</div>
+      <a data-s="cash"><span class="ic"><i data-i="wallet"></i></span>النثريات والوردية</a>
+      <a data-s="reports" class="owner-only"><span class="ic"><i data-i="chart"></i></span>التقارير</a>
+      <a data-s="users" class="owner-only"><span class="ic"><i data-i="settings"></i></span>المستخدمين والإعدادات</a>
+    </nav>
+    <div class="foot"><div class="av" id="whoAv">م</div><div><div id="who" style="color:var(--ink);font-weight:600">الحاج محمد — صاحب المحل</div><a onclick="logout()">تسجيل خروج</a></div></div>
+  </aside>
+  <main>
+    <div class="demo-bar"><i data-i="info"></i> ده تصميم مبدئي للعرض بس — البيانات وهمية. جرّب تشوف الشاشة بعين:
+      <button onclick="setRole('owner')">صاحب المحل</button><button onclick="setRole('staff')">البائع</button></div>
+    <header>
+      <h2 id="title">الرئيسية</h2>
+      <span class="sp"></span>
+      <span class="chip g">● الوردية مفتوحة من 9:00 ص</span>
+      <span class="chip">الفرع الرئيسي</span>
+      <span class="chip" id="clock"></span>
+      <div class="tgl" title="حجم الخط"><button onclick="zoom(-1)" style="font-size:12px">أ</button><button onclick="zoom(1)" style="font-size:17px">أ</button></div>
+      <button class="btn icon" onclick="toggleDark()" title="الوضع الليلي" id="darkBtn"><i data-i="moon"></i></button>
+    </header>
+    <div class="content">
+
+<!-- ===== HOME ===== -->
+<section id="s-home">
+  <div class="quick">
+    <button class="main" onclick="go('pos')"><span class="qi"><i data-i="cart"></i></span><span>فاتورة بيع جديدة<small>F1</small></span></button>
+    <button onclick="go('returns')"><span class="qi"><i data-i="undo"></i></span><span>مرتجع<small>F2</small></span></button>
+    <button onclick="go('items')"><span class="qi"><i data-i="search"></i></span><span>استعلام عن صنف<small>F3</small></span></button>
+    <button onclick="openExpense()"><span class="qi"><i data-i="wallet"></i></span><span>تسجيل نثريات<small>مصروف من الدرج</small></span></button>
+  </div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi green"><div class="lbl">مبيعات النهارده</div><div class="val">28,150 ج.م</div><div class="sub">37 فاتورة • 4 منهم آجل</div></div>
+    <div class="card kpi"><div class="lbl">النثريات (خوارج)</div><div class="val">900 ج.م</div><div class="sub">3 مصروفات</div></div>
+    <div class="card kpi"><div class="lbl">المفروض في الدرج</div><div class="val">25,550 ج.م</div><div class="sub">الكاش بس، بعد النثريات والمرتجع</div></div>
+    <div class="card kpi green owner-only"><div class="lbl">مكسب النهارده</div><div class="val">7,420 ج.م</div><div class="sub">هامش 26%</div></div>
+    <div class="card kpi staff-only"><div class="lbl">فواتيري النهارده</div><div class="val">14</div><div class="sub">9,300 ج.م</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3><i data-i="alert"></i> أصناف قربت تخلص <span class="sp"></span><a class="btn sm" onclick="go('items')">عرض الكل</a></h3>
+      <div id="lowList"></div>
+    </div>
+    <div class="card">
+      <h3>آخر الفواتير <span class="sp"></span><a class="btn sm" onclick="go('invoices')">السجل</a></h3>
+      <table><thead><tr><th>رقم</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td class="num">#10452</td><td>عميل نقدي</td><td class="num">1,250</td><td><span class="chip g">مدفوعة</span></td></tr>
+        <tr><td class="num">#10451</td><td>ورشة الأمل — م. سيد</td><td class="num">4,800</td><td><span class="chip a">باقي 1,800</span></td></tr>
+        <tr><td class="num">#10450</td><td>عميل نقدي</td><td class="num">400</td><td><span class="chip g">مدفوعة</span></td></tr>
+        <tr><td class="num">#10449</td><td>مركز النور</td><td class="num">-400</td><td><span class="chip r">مرتجع</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== POS ===== -->
+<section id="s-pos" class="hidden">
+  <div class="pos">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row" style="margin-bottom:12px">
+          <div class="seg" id="priceType"><button class="on" data-t="retail">مستهلك</button><button data-t="whole">جملة</button></div>
+          <select class="inp" style="width:260px" id="custSel">
+            <option value="">عميل نقدي</option>
+            <option>ورشة الأمل — م. سيد (عليه 3,200)</option>
+            <option>مركز النور لصيانة الفولكس</option>
+            <option>أ. كريم — باسات 2012</option>
+          </select>
+          <button class="btn sm">+ عميل جديد</button>
+          <span class="sp" style="flex:1"></span>
+          <span class="muted">فاتورة رقم <b class="num">#10453</b></span>
+        </div>
+        <div class="search-wrap"><i data-i="search"></i>
+          <input class="inp" id="q" placeholder="اكتب كود الصنف، الكود الدولي (OEM)، اسم القطعة أو موديل العربية… أو امسح الباركود" autocomplete="off">
+          <div class="results hidden" id="results"></div>
+        </div>
+        <div class="row muted" style="font-size:12px;margin-top:8px">جرّب تكتب: <a href="#" onclick="tryQ('بوجيه');return false">بوجيه</a> • <a href="#" onclick="tryQ('باسات');return false">باسات</a> • <a href="#" onclick="tryQ('04E');return false">04E</a> • <a href="#" onclick="tryQ('1253');return false">1253</a></div>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th style="width:36px">م</th><th>كود</th><th>اسم الصنف</th><th>الرف</th><th>العدد</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead>
+          <tbody id="cart"></tbody>
+        </table>
+        <div class="empty" id="cartEmpty"><i data-i="cart"></i>الفاتورة فاضية — دوّر على صنف وضيفه بـ Enter</div>
+      </div>
+    </div>
+    <div class="card" style="position:sticky;top:76px">
+      <h3>الحساب</h3>
+      <div class="sum-line"><span>عدد القطع</span><b class="num" id="tCount">0</b></div>
+      <div class="sum-line"><span>الإجمالي</span><b class="num" id="tSub">0</b></div>
+      <div class="sum-line"><span>خصم</span><input class="inp num" id="disc" value="0" style="width:100px;padding:4px 8px;text-align:left"></div>
+      <div class="sum-line big"><span>المطلوب</span><span class="num" id="tTotal">0 ج.م</span></div>
+      <div class="field"><label>طريقة الدفع</label>
+        <div class="seg w100" id="payType" style="display:flex"><button class="on" style="flex:1">نقدي</button><button style="flex:1">محفظة</button><button style="flex:1">آجل</button></div></div>
+      <div class="grid g2">
+        <div class="field"><label>دفع</label><input class="inp num" id="paid" value="0"></div>
+        <div class="field"><label>متبقي / باقي له</label><input class="inp num" id="rest" value="0" readonly ></div>
+      </div>
+      <div class="sum-line owner-only muted" style="font-size:13px"><span>مكسب الفاتورة (يظهر لصاحب المحل بس)</span><b class="num" id="tProfit">0</b></div>
+      <div class="grid" style="gap:8px;margin-top:12px">
+        <button class="btn pri lg" onclick="finish('print')"><i data-i="print"></i> حفظ وطباعة <span style="opacity:.7;font-size:.8rem">F10</span></button>
+        <button class="btn wa lg" onclick="finish('wa')"><i data-i="chat"></i> حفظ وإرسال واتساب</button>
+        <div class="grid g2" style="gap:8px"><button class="btn"><i data-i="pause"></i> تعليق الفاتورة</button><button class="btn danger" onclick="clearCart()">مسح</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RETURNS ===== -->
+<section id="s-returns" class="hidden">
+  <div class="note"><i data-i="info"></i><div>في السيستم القديم المرتجع بيتكتب من الأول. هنا بتكتب <b>رقم الفاتورة</b> (أو تدور بالعميل) وتختار القطع اللي راجعة، والسعر بيتجاب لوحده من الفاتورة الأصلية — فمحدش يرجّع بسعر غلط. وفيه كمان <b>مرتجع بدون فاتورة</b> لو محتاجه.</div></div>
+  <div class="grid" style="grid-template-columns:1fr 320px;align-items:start">
+    <div class="card">
+      <div class="row" style="margin-bottom:14px"><input class="inp" style="width:240px" value="10451" placeholder="رقم الفاتورة"><button class="btn pri">بحث</button><span class="muted">أو</span><button class="btn">مرتجع بدون فاتورة</button></div>
+      <div class="row muted" style="margin-bottom:10px">فاتورة <b class="num">#10451</b> — ورشة الأمل — م. سيد — 12/12/2026 — البائع: أحمد</div>
+      <table><thead><tr><th></th><th>كود</th><th>اسم الصنف</th><th>اتباع</th><th>يرجع</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+      <tbody>
+        <tr><td><input type="checkbox" checked></td><td class="num">1253</td><td>طقم بوجيهات 3 شمعة بوش</td><td class="num">2</td><td><input class="inp num" value="1" style="width:60px;padding:4px"></td><td class="num">400</td><td class="num">400</td></tr>
+        <tr><td><input type="checkbox"></td><td class="num">2210</td><td>فلتر زيت مان — جولف 7</td><td class="num">4</td><td><input class="inp num" value="0" style="width:60px;padding:4px"></td><td class="num">220</td><td class="num">0</td></tr>
+        <tr><td><input type="checkbox"></td><td class="num">3307</td><td>تيل فرامل أمامي TRW</td><td class="num">1</td><td><input class="inp num" value="0" style="width:60px;padding:4px"></td><td class="num">1,350</td><td class="num">0</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3>ملخص المرتجع</h3>
+      <div class="sum-line big" style="color:var(--red)"><span>المرتجع</span><span class="num">400 ج.م</span></div>
+      <div class="field"><label>سبب المرتجع</label><select class="inp"><option>العميل غيّر رأيه</option><option>مش مناسبة للعربية</option><option>عيب صناعة</option></select></div>
+      <div class="field"><label>ترجع فلوس إزاي؟</label><select class="inp"><option>تتخصم من حسابه الآجل</option><option>كاش من الدرج</option></select></div>
+      <div class="field"><label><input type="checkbox" checked> القطعة ترجع للمخزن (سليمة)</label></div>
+      <button class="btn pri w100 lg"><i data-i="undo"></i> تأكيد المرتجع</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INVOICES ===== -->
+<section id="s-invoices" class="hidden">
+  <div class="card">
+    <div class="row" style="margin-bottom:12px"><input class="inp" style="width:260px" placeholder="بحث برقم الفاتورة أو اسم العميل"><select class="inp" style="width:150px"><option>النهارده</option><option>امبارح</option><option>الأسبوع ده</option><option>الشهر ده</option><option>من … إلى …</option></select><select class="inp" style="width:150px"><option>كل الفواتير</option><option>بيع</option><option>مرتجع</option><option>آجل</option></select></div>
+    <table><thead><tr><th>رقم</th><th>الوقت</th><th>النوع</th><th>العميل</th><th>البائع</th><th>الإجمالي</th><th>دفع</th><th>متبقي</th><th class="owner-only">المكسب</th><th>إجراءات</th></tr></thead>
+    <tbody id="invRows"></tbody></table>
+    <p class="lock staff-only" style="margin-top:10px"><i data-i="lock"></i> البائع يقدر يفتح ويطبع ويبعت الفاتورة، لكن ما يقدرش يمسحها أو يعدلها — ده لصاحب المحل بس، وأي مسح بيتسجل في سجل العمليات.</p>
+  </div>
+</section>
+
+<!-- ===== CUSTOMERS ===== -->
+<section id="s-customers" class="hidden">
+  <div class="note"><i data-i="info"></i><div>العملاء والورش اللي بتشتري <b>آجل</b> — كل واحد ليه كشف حساب: اشترى إيه، دفع كام، وعليه كام. وتقدر تبعتله الكشف على الواتساب.</div></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px"><input class="inp" style="width:260px" placeholder="بحث بالاسم أو الموبايل"><span class="sp" style="flex:1"></span><button class="btn pri">+ عميل جديد</button></div>
+    <table><thead><tr><th>كود</th><th>الاسم</th><th>الشركة / الورشة</th><th>موبايل</th><th>نوع السعر</th><th>آخر شراء</th><th>عليه</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="num">C-014</td><td>م. سيد</td><td>ورشة الأمل</td><td class="num">01001234567</td><td><span class="chip b">جملة</span></td><td>12/12</td><td class="num" style="color:var(--red);font-weight:700">3,200</td><td><button class="btn sm">كشف حساب</button> <button class="btn sm">تحصيل</button> <button class="btn sm wa"><i data-i="chat"></i></button></td></tr>
+      <tr><td class="num">C-022</td><td>أ. محمود</td><td>مركز النور لصيانة الفولكس</td><td class="num">01112223334</td><td><span class="chip b">جملة</span></td><td>11/12</td><td class="num" style="color:var(--red);font-weight:700">1,150</td><td><button class="btn sm">كشف حساب</button> <button class="btn sm">تحصيل</button> <button class="btn sm wa"><i data-i="chat"></i></button></td></tr>
+      <tr><td class="num">C-031</td><td>أ. كريم</td><td>—</td><td class="num">01223334445</td><td><span class="chip">مستهلك</span></td><td>09/12</td><td class="num">0</td><td><button class="btn sm">كشف حساب</button></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ===== ITEMS ===== -->
+<section id="s-items" class="hidden">
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="lbl">عدد الأصناف</div><div class="val">1,284</div></div>
+    <div class="card kpi red"><div class="lbl">قربت تخلص</div><div class="val" id="lowCount">0</div><div class="sub">أقل من الحد الأدنى</div></div>
+    <div class="card kpi red"><div class="lbl">خلصت</div><div class="val">6</div></div>
+    <div class="card kpi owner-only"><div class="lbl">قيمة المخزن (بسعر الشراء)</div><div class="val">612,400 ج.م</div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <input class="inp" id="iq" style="width:280px" placeholder="كود، OEM، اسم، أو موديل عربية" oninput="renderItems()">
+      <select class="inp" id="icat" style="width:170px" onchange="renderItems()"><option value="">كل التصنيفات</option></select>
+      <select class="inp" id="imodel" style="width:170px" onchange="renderItems()"><option value="">كل الموديلات</option></select>
+      <label class="row" style="gap:4px"><input type="checkbox" id="ilow" onchange="renderItems()"> اللي قربت تخلص بس</label>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn"><i data-i="download"></i> استيراد من إكسل</button>
+      <button class="btn"><i data-i="tag"></i> طباعة باركود</button>
+      <button class="btn pri owner-only" onclick="openItem()">+ صنف جديد</button>
+    </div>
+    <table><thead><tr><th>كود</th><th>كود دولي (OEM)</th><th>اسم الصنف — ويركب على</th><th>التصنيف</th><th>الرف</th><th>الرصيد</th><th class="owner-only">سعر الشراء</th><th>جملة</th><th>مستهلك</th><th></th></tr></thead>
+    <tbody id="itemRows"></tbody></table>
+  </div>
+</section>
+
+<!-- ===== COUNT ===== -->
+<section id="s-count" class="hidden">
+  <div class="note"><i data-i="info"></i><div>الجرد: اختار رف أو تصنيف، اكتب العدد الفعلي اللي على الرف، والسيستم يطلعلك الفرق (زيادة/عجز) وقيمته. لما تعتمد، الرصيد يتظبط وبيتسجل مين جرد وإمتى.</div></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px"><select class="inp" style="width:200px"><option>رف A (بوجيهات وفلاتر)</option><option>رف B</option><option>كل المخزن</option></select><span class="sp" style="flex:1"></span><span class="muted">جرد بتاريخ 14/12/2026 — بواسطة الحاج محمد</span></div>
+    <table><thead><tr><th>كود</th><th>اسم الصنف</th><th>الرف</th><th>على السيستم</th><th>العدد الفعلي</th><th>الفرق</th><th>قيمة الفرق</th></tr></thead>
+    <tbody id="countRows"></tbody></table>
+    <div class="row" style="margin-top:14px"><button class="btn pri"><i data-i="check"></i> اعتماد الجرد</button><button class="btn"><i data-i="print"></i> طباعة ورقة جرد فاضية</button></div>
+  </div>
+</section>
+
+<!-- ===== PURCHASES ===== -->
+<section id="s-purchases" class="hidden">
+  <div class="note"><i data-i="info"></i><div>فاتورة الوارد (التوريد) — زي «وارد صنف» القديمة بس مربوطة بالمورد: الكمية بتزيد المخزن، وسعر الشراء الجديد بيتحفظ، والمتبقي بيتقيد على حساب المورد.</div></div>
+  <div class="grid" style="grid-template-columns:1fr 320px;align-items:start">
+    <div class="card">
+      <div class="grid g3" style="margin-bottom:12px">
+        <div class="field"><label>المورد</label><select class="inp"><option>الشركة الألمانية للتوكيلات</option><option>مخزن الحرية — القاهرة</option></select></div>
+        <div class="field"><label>رقم فاتورة المورد</label><input class="inp" value="INV-7781"></div>
+        <div class="field"><label>التاريخ</label><input class="inp" value="14/12/2026"></div>
+      </div>
+      <input class="inp" placeholder="ضيف صنف بالكود أو الاسم… (لو صنف جديد خالص هيفتحلك شاشة إضافة صنف)" style="margin-bottom:12px">
+      <table><thead><tr><th>كود</th><th>اسم الصنف</th><th>الكمية</th><th>سعر الشراء</th><th>آخر سعر شراء</th><th>الإجمالي</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1253</td><td>طقم بوجيهات 3 شمعة بوش</td><td><input class="inp num" value="20" style="width:70px;padding:4px"></td><td><input class="inp num" value="290" style="width:90px;padding:4px"></td><td class="num muted">280 <span class="chip r">↑ 10</span></td><td class="num">5,800</td></tr>
+        <tr><td class="num">4102</td><td>طقم كاتينة كامل — محرك 1.4 TSI</td><td><input class="inp num" value="3" style="width:70px;padding:4px"></td><td><input class="inp num" value="4,600" style="width:90px;padding:4px"></td><td class="num muted">4,600</td><td class="num">13,800</td></tr>
+      </tbody></table>
+      <p class="muted" style="font-size:13px"><i data-i="bulb"></i> لما سعر الشراء يزيد، السيستم يسألك: تحب تزود سعر البيع كمان؟</p>
+    </div>
+    <div class="card">
+      <h3>حساب الفاتورة</h3>
+      <div class="sum-line big"><span>الإجمالي</span><span class="num">19,600 ج.م</span></div>
+      <div class="field"><label>دفعت للمورد</label><input class="inp num" value="10,000"></div>
+      <div class="sum-line"><span>يتقيد على حسابه</span><b class="num" style="color:var(--red)">9,600</b></div>
+      <div class="field" style="margin-top:10px"><label>من فين؟</label><select class="inp"><option>من درج الوردية</option><option>من خزنة صاحب المحل</option></select></div>
+      <button class="btn pri w100 lg"><i data-i="truck"></i> حفظ التوريد</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUPPLIERS ===== -->
+<section id="s-suppliers" class="hidden">
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card kpi red"><div class="lbl">إجمالي اللي علينا للموردين</div><div class="val">48,300 ج.م</div></div>
+    <div class="card kpi"><div class="lbl">مشتريات الشهر</div><div class="val">132,500 ج.م</div></div>
+    <div class="card kpi"><div class="lbl">مدفوع للموردين الشهر ده</div><div class="val">95,000 ج.م</div></div>
+  </div>
+  <div class="card">
+    <h3>الموردين <span class="sp"></span><button class="btn pri sm">+ مورد جديد</button></h3>
+    <table><thead><tr><th>المورد</th><th>موبايل</th><th>آخر توريد</th><th>مشتريات السنة</th><th>لهم عندنا</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><b>الشركة الألمانية للتوكيلات</b></td><td class="num">0223456789</td><td>14/12</td><td class="num">820,000</td><td class="num" style="color:var(--red);font-weight:700">31,200</td><td><button class="btn sm">كشف حساب</button> <button class="btn sm pri">دفعة</button></td></tr>
+      <tr><td><b>مخزن الحرية — القاهرة</b></td><td class="num">01098765432</td><td>08/12</td><td class="num">310,000</td><td class="num" style="color:var(--red);font-weight:700">17,100</td><td><button class="btn sm">كشف حساب</button> <button class="btn sm pri">دفعة</button></td></tr>
+      <tr><td><b>بوش — الوكيل</b></td><td class="num">0227778888</td><td>01/12</td><td class="num">145,000</td><td class="num">0</td><td><button class="btn sm">كشف حساب</button></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ===== CASH / SHIFT ===== -->
+<section id="s-cash" class="hidden">
+  <div class="grid g2" style="align-items:start">
+    <div class="card">
+      <h3><i data-i="wallet"></i> النثريات (الخوارج) النهارده <span class="sp"></span><button class="btn pri sm" onclick="openExpense()">+ تسجيل</button></h3>
+      <table><thead><tr><th>الوقت</th><th>البيان</th><th>النوع</th><th>المبلغ</th><th>بواسطة</th></tr></thead>
+      <tbody>
+        <tr><td>10:15</td><td>فطار</td><td>مصاريف يومية</td><td class="num">250</td><td>أحمد</td></tr>
+        <tr><td>01:40</td><td>نقل بضاعة من المورد</td><td>نقل</td><td class="num">400</td><td>الحاج محمد</td></tr>
+        <tr><td>04:05</td><td>كهربا</td><td>فواتير</td><td class="num">250</td><td>الحاج محمد</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3><i data-i="lock"></i> إقفال الوردية</h3>
+      <div class="sum-line"><span>رصيد أول الوردية</span><b class="num">500</b></div>
+      <div class="sum-line"><span>+ مبيعات نقدي</span><b class="num">24,350</b></div>
+      <div class="sum-line"><span>+ تحصيل من عملاء آجل</span><b class="num">2,000</b></div>
+      <div class="sum-line"><span>− مرتجع كاش</span><b class="num">400</b></div>
+      <div class="sum-line"><span>− نثريات</span><b class="num">900</b></div>
+      <div class="sum-line"><span>− دفعات موردين من الدرج</span><b class="num">0</b></div>
+      <div class="sum-line big"><span>المفروض في الدرج</span><span class="num">25,550</span></div>
+      <div class="field"><label>الموجود فعلاً في الدرج (اعدّ الفلوس)</label><input class="inp num" id="actual" value="25,500" oninput="drawerDiff()" style="font-size:18px"></div>
+      <div class="sum-line"><span>الفرق</span><b class="num" id="ddiff"></b></div>
+      <p class="muted" style="font-size:12px">مبيعات فودافون كاش/إنستاباي (3,800) محسوبة لوحدها ومش داخلة الدرج.</p>
+      <button class="btn pri w100 lg"><i data-i="lock"></i> إقفال الوردية وطباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REPORTS ===== -->
+<section id="s-reports" class="hidden">
+  <div class="row" style="margin-bottom:14px"><div class="seg" id="rper"><button>النهارده</button><button class="on">الأسبوع</button><button>الشهر</button><button>السنة</button><button>من … إلى</button></div><span class="sp" style="flex:1"></span><button class="btn"><i data-i="print"></i> طباعة</button><button class="btn"><i data-i="download"></i> إكسل</button></div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="lbl">المبيعات</div><div class="val">164,300</div><div class="sub">↑ 12% عن الأسبوع اللي فات</div></div>
+    <div class="card kpi"><div class="lbl">تكلفة البضاعة المباعة</div><div class="val">119,700</div></div>
+    <div class="card kpi green"><div class="lbl">مجمل الربح</div><div class="val">44,600</div><div class="sub">هامش 27%</div></div>
+    <div class="card kpi green"><div class="lbl">صافي بعد النثريات</div><div class="val">39,850</div><div class="sub">نثريات 4,750</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-bottom:14px">
+    <div class="card"><h3>المبيعات والمكسب يوم بيوم <span class="sp"></span><span class="legend"><span><i style="background:var(--brand)"></i>مبيعات</span><span><i style="background:#8fd0a5"></i>مكسب</span></span></h3><div class="bars" id="bars"></div></div>
+    <div class="card"><h3><i data-i="trophy"></i> الأكثر مبيعاً</h3>
+      <table><thead><tr><th>الصنف</th><th>اتباع</th><th>مكسب</th></tr></thead><tbody>
+        <tr><td>فلتر زيت مان — جولف 7</td><td class="num">48</td><td class="num">3,360</td></tr>
+        <tr><td>طقم بوجيهات 3 شمعة بوش</td><td class="num">31</td><td class="num">3,720</td></tr>
+        <tr><td>تيل فرامل أمامي TRW</td><td class="num">19</td><td class="num">6,650</td></tr>
+        <tr><td>زيت موتول 5W-30 (لتر)</td><td class="num">64</td><td class="num">2,560</td></tr>
+        <tr><td>طقم كاتينة 1.4 TSI</td><td class="num">4</td><td class="num">4,800</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3><i data-i="log"></i> تقارير تانية</h3>
+      <div class="alert-row"><i data-i="box"></i> حركة صنف (دخل إمتى وخرج إمتى)</div>
+      <div class="alert-row"><i data-i="clock"></i> أصناف راكدة (ما اتباعتش من 3 شهور)</div>
+      <div class="alert-row"><i data-i="user"></i> مبيعات كل بائع</div>
+      <div class="alert-row"><i data-i="receipt"></i> تقارير الورديات القديمة</div>
+      <div class="alert-row"><i data-i="wallet"></i> مديونيات العملاء</div>
+      <div class="alert-row"><i data-i="log"></i> سجل العمليات (مين مسح/عدّل إيه)</div>
+    </div>
+    <div class="card"><h3>مبيعات حسب التصنيف</h3><div id="catBars"></div></div>
+    <div class="card"><h3>مبيعات حسب البائع</h3>
+      <div class="sum-line"><span>الحاج محمد</span><b class="num">98,100</b></div>
+      <div class="sum-line"><span>أحمد</span><b class="num">66,200</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== USERS ===== -->
+<section id="s-users" class="hidden">
+  <div class="grid" style="grid-template-columns:1.3fr 1fr;align-items:start">
+    <div class="card">
+      <h3>المستخدمين والصلاحيات <span class="sp"></span><button class="btn pri sm">+ مستخدم</button></h3>
+      <table class="perm"><thead><tr><th>الصلاحية</th><th>الحاج محمد<br><span class="chip g">صاحب المحل</span></th><th>أحمد<br><span class="chip b">بائع</span></th></tr></thead>
+      <tbody id="permRows"></tbody></table>
+    </div>
+    <div class="grid">
+      <div class="card"><h3><i data-i="store"></i> بيانات المحل (تظهر على الفاتورة)</h3>
+        <div class="field"><label>اسم المحل</label><input class="inp" value="العوامي لقطع غيار السيارات"></div>
+        <div class="field"><label>الفرع</label><input class="inp" value="الفرع الرئيسي — شارع الغابة أمام الكرافانات، الإسماعيلية"></div>
+        <div class="field"><label>تليفون / واتساب</label><input class="inp num" value="01210119077"></div>
+        <div class="field"><label>رسالة أسفل الفاتورة</label><input class="inp" value="البضاعة المباعة ترد خلال 14 يوم بحالتها"></div>
+        <div class="field"><label>الطابعة</label><select class="inp"><option>طابعة كاشير حراري 80مم</option><option>ورق A4</option></select></div>
+      </div>
+      <div class="card"><h3><i data-i="save"></i> النسخ الاحتياطي</h3>
+        <p class="muted" style="margin-top:0">عشان السيستم من غير إنترنت، بنعمل نسخة كل يوم عند إقفال الوردية على الجهاز + فلاشة.</p>
+        <div class="sum-line"><span>آخر نسخة</span><b>امبارح 10:02 م <i data-i="check"></i></b></div>
+        <div class="row" style="margin-top:10px"><button class="btn"><i data-i="save"></i> نسخة دلوقتي</button><button class="btn"><i data-i="restore"></i> استرجاع نسخة</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-bg hidden" id="mItem"><div class="modal">
+  <div class="mh"><h3>إضافة / تعديل صنف</h3><button class="x" onclick="closeM('mItem')"><i data-i="x"></i></button></div>
+  <div class="mb">
+    <div class="fgrid">
+      <div class="field"><label>كود الصنف</label><input class="inp num" value="1301" placeholder="تلقائي"></div>
+      <div class="field"><label>كود دولي (OEM) <span class="new">جديد: أكتر من كود</span></label><input class="inp mono" placeholder="04E 905 612 , 101 905 601"></div>
+      <div class="field full"><label>اسم الصنف</label><input class="inp" placeholder="مثال: طقم بوجيهات 4 شمعة NGK"></div>
+      <div class="field"><label>التصنيف</label><select class="inp"><option>بوجيهات</option><option>فرامل وتيل</option><option>كاتينة وسير</option><option>عفشة ومقصات</option><option>تبريد وردياتير</option><option>فلاتر</option><option>زيوت</option></select></div>
+      <div class="field"><label>الماركة / بلد الصنع</label><input class="inp" placeholder="Bosch — ألماني"></div>
+      <div class="field full"><label>يركب على (الموديلات والسنين) <span class="new">جديد</span></label>
+        <div class="row"><span class="chip g">جولف 7 (2013–2020) ✕</span><span class="chip g">أوكتافيا A7 1.4 TSI ✕</span><span class="chip g">ليون 2014 ✕</span><button class="btn sm">+ موديل</button></div></div>
+      <div class="field"><label>سعر الشراء</label><input class="inp num" value="280"></div>
+      <div class="field"><label>سعر الجملة</label><input class="inp num" value="360"></div>
+      <div class="field"><label>سعر المستهلك</label><input class="inp num" value="400"></div>
+      <div class="field"><label>الحد الأدنى للرصيد</label><input class="inp num" value="5"></div>
+      <div class="field"><label>رقم الرف</label><input class="inp" value="A-12"></div>
+      <div class="field"><label>الرصيد الافتتاحي</label><input class="inp num" value="0"></div>
+      <div class="field full"><label>باركود <span class="new">جديد</span></label><input class="inp mono" placeholder="امسح باركود العلبة أو اطبع باركود جديد"></div>
+    </div>
+  </div>
+  <div class="mf"><button class="btn pri" onclick="closeM('mItem')">حفظ</button><button class="btn" onclick="closeM('mItem')">إلغاء</button></div>
+</div></div>
+
+<div class="modal-bg hidden" id="mExp"><div class="modal" style="width:420px">
+  <div class="mh"><h3>تسجيل نثريات</h3><button class="x" onclick="closeM('mExp')"><i data-i="x"></i></button></div>
+  <div class="mb">
+    <div class="field"><label>المبلغ</label><input class="inp num" value="0" style="font-size:18px"></div>
+    <div class="field"><label>النوع</label><select class="inp"><option>مصاريف يومية</option><option>نقل</option><option>فواتير (كهربا/مية)</option><option>مرتبات / سلف</option><option>أخرى</option></select></div>
+    <div class="field"><label>البيان</label><textarea class="inp" rows="2"></textarea></div>
+  </div>
+  <div class="mf"><button class="btn pri" onclick="closeM('mExp')">موافق</button><button class="btn" onclick="closeM('mExp')">إلغاء الأمر</button></div>
+</div></div>
+
+<div class="modal-bg hidden" id="mDone"><div class="modal" style="width:760px">
+  <div class="mh"><h3 id="doneTitle">تم حفظ الفاتورة</h3><button class="x" onclick="closeM('mDone')"><i data-i="x"></i></button></div>
+  <div class="mb grid g2" style="align-items:start">
+    <div><div class="muted" style="margin-bottom:6px;font-size:12px"><i data-i="print"></i> شكل الفاتورة المطبوعة (ورق كاشير 80مم)</div><div class="receipt" id="receipt"></div></div>
+    <div><div class="muted" style="margin-bottom:6px;font-size:12px"><i data-i="chat"></i> رسالة الواتساب للعميل</div>
+      <div class="field"><label>رقم العميل</label><input class="inp num" value="01xxxxxxxxx"></div>
+      <div class="wa-prev"><div class="wa-msg" id="waMsg"></div></div>
+      <p class="muted" style="font-size:12px">بيفتح واتساب على جهاز المحل بالرسالة جاهزة + صورة PDF من الفاتورة. (محتاج نت ساعتها بس)</p>
+    </div>
+  </div>
+  <div class="mf"><button class="btn pri"><i data-i="print"></i> طباعة</button><button class="btn wa"><i data-i="chat"></i> إرسال واتساب</button><button class="btn" onclick="closeM('mDone');clearCart()">فاتورة جديدة</button></div>
+</div></div>
+
+<script>
+const IC={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/>',
+undo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+receipt:'<path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+clipboard:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9z"/><path d="m9 14 2 2 4-4"/>',
+truck:'<path d="M22 6H11v10h11z"/><path d="M11 9H7l-4 4v3h8"/><circle cx="18" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+building:'<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+wallet:'<rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h3"/>',
+chart:'<path d="M21 3v18H3"/><path d="M17 16v-5M12 16V8M7 16v-8"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+alert:'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',
+print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+chat:'<path d="M3 12a8.5 8.5 0 0 0 12.6 7.4L21 21l-1.6-5.2A8.5 8.5 0 1 0 3 12z"/>',
+pause:'<path d="M9 5v14M15 5v14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m4 20 3.5-3.5"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+restore:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+tag:'<path d="M21 3h-8L3 13l8 8 10-10z"/><circle cx="16.5" cy="7.5" r="1.5"/>',
+trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+log:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+store:'<path d="M3 9 5 3h14l2 6"/><path d="M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
+bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+check:'<path d="m5 12 5 5 9-10"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+moon:'<path d="M3 13A9 9 0 1 0 13 3a7 7 0 0 1-10 10z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+function hydrate(root){(root||document).querySelectorAll('i[data-i]').forEach(e=>{const n=e.dataset.i;e.outerHTML='<svg class="i" viewBox="0 0 24 24">'+(IC[n]||'')+'</svg>'})}
+new MutationObserver(()=>{if(document.querySelector('i[data-i]'))hydrate()}).observe(document.body,{childList:true,subtree:true});
+let zl=0;function zoom(d){zl=Math.max(-1,Math.min(3,zl+d));document.documentElement.style.fontSize=(15+zl*1.5)+'px'}
+function toggleDark(){const on=document.body.classList.toggle('dark');document.getElementById('darkBtn').innerHTML='<i data-i="'+(on?'sun':'moon')+'"></i>';hydrate()}
+
+const ITEMS=[
+ {code:'1253',oem:'101 905 601 B',name:'طقم بوجيهات 3 شمعة بوش',cat:'بوجيهات',fit:'بولو 1.2 • فابيا 1.2 • إبيزا 1.2',shelf:'A-12',qty:14,min:5,cost:280,whole:360,retail:400},
+ {code:'1260',oem:'04E 905 612',name:'طقم بوجيهات 4 شمعة NGK — TSI',cat:'بوجيهات',fit:'جولف 7 • أوكتافيا A7 • ليون 1.4 TSI',shelf:'A-12',qty:3,min:6,cost:520,whole:640,retail:720},
+ {code:'2210',oem:'03C 115 561 H',name:'فلتر زيت مان — جولف 7',cat:'فلاتر',fit:'جولف 7 • باسات B7 • أوكتافيا',shelf:'A-03',qty:42,min:15,cost:150,whole:195,retail:220},
+ {code:'2235',oem:'1K0 129 620 D',name:'فلتر هوا مان',cat:'فلاتر',fit:'جولف 6 • جيتا • باسات B6',shelf:'A-04',qty:2,min:8,cost:190,whole:240,retail:280},
+ {code:'3307',oem:'5Q0 698 151',name:'تيل فرامل أمامي TRW',cat:'فرامل وتيل',fit:'جولف 7 • أوكتافيا A7 • A3 8V',shelf:'B-02',qty:9,min:4,cost:1000,whole:1220,retail:1350},
+ {code:'3320',oem:'1K0 615 301 AA',name:'طنبورة أمامي ATE (الجوز)',cat:'فرامل وتيل',fit:'جولف 6 • باسات B6 • جيتا',shelf:'B-05',qty:4,min:2,cost:2100,whole:2500,retail:2800},
+ {code:'4102',oem:'03C 109 158 A',name:'طقم كاتينة كامل — محرك 1.4 TSI',cat:'كاتينة وسير',fit:'جولف 6 • باسات B7 • أوكتافيا 1.4 TSI',shelf:'C-01',qty:1,min:2,cost:4600,whole:5400,retail:5800},
+ {code:'4150',oem:'036 198 119 D',name:'طقم سير كاتينة + بلية — 1.6',cat:'كاتينة وسير',fit:'بولو 1.6 • كادي • إبيزا 1.6',shelf:'C-02',qty:6,min:3,cost:1400,whole:1700,retail:1900},
+ {code:'5011',oem:'1K0 407 366 C',name:'مقص أمامي يمين Lemförder',cat:'عفشة ومقصات',fit:'جولف 5/6 • A3 8P • أوكتافيا A5',shelf:'D-07',qty:5,min:2,cost:1350,whole:1650,retail:1850},
+ {code:'5030',oem:'1K0 411 315 R',name:'جلدة مساعد أمامي + كاوتش',cat:'عفشة ومقصات',fit:'جولف 6 • باسات B6',shelf:'D-09',qty:0,min:4,cost:180,whole:240,retail:280},
+ {code:'6004',oem:'1K0 121 251 DN',name:'ردياتير مية Nissens',cat:'تبريد وردياتير',fit:'جولف 6 • A3 • أوكتافيا A5',shelf:'E-01',qty:2,min:1,cost:3200,whole:3800,retail:4200},
+ {code:'6020',oem:'06H 121 026 DD',name:'طلمبة مية + ثرموستات 1.8 TSI',cat:'تبريد وردياتير',fit:'باسات B7 • سوبيرب 1.8 TSI',shelf:'E-03',qty:3,min:2,cost:3900,whole:4600,retail:5100},
+];
+const fmt=n=>Number(n).toLocaleString('en-US');
+let role='owner', priceType='retail', cart=[], selRes=0;
+
+function pickUser(el){document.querySelectorAll('.upick').forEach(u=>u.classList.remove('sel'));el.classList.add('sel');}
+function login(){const u=document.getElementById('lu').value.trim().toLowerCase();if(!['admin','ahmed'].includes(u)||!document.getElementById('lp').value){document.getElementById('lerr').classList.remove('hidden');return}document.getElementById('lerr').classList.add('hidden');role=u==='admin'?'owner':'staff';document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');setRole(role);go(role==='owner'?'home':'pos');}
+function logout(){document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');}
+function setRole(r){role=r;document.body.classList.toggle('staff',r==='staff');document.getElementById('who').textContent=r==='owner'?'الحاج محمد — صاحب المحل':'أحمد — بائع';document.getElementById('whoAv').textContent=r==='owner'?'م':'أ';document.getElementById('whoAv').style.background=r==='owner'?'':'#3a6da5';
+  const cur=document.querySelector('nav a.on');if(cur&&cur.classList.contains('owner-only')&&r==='staff')go('pos');renderInvoices();}
+
+const TITLES={home:'الرئيسية',pos:'فاتورة بيع',returns:'مرتجع',invoices:'سجل الفواتير',customers:'العملاء والورش',items:'الأصناف والمخزن',count:'الجرد',purchases:'فاتورة وارد (توريد)',suppliers:'الموردين',cash:'النثريات وإقفال الوردية',reports:'التقارير',users:'المستخدمين والإعدادات'};
+function go(s){document.querySelectorAll('section').forEach(x=>x.classList.add('hidden'));document.getElementById('s-'+s).classList.remove('hidden');
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.s===s));document.getElementById('title').textContent=TITLES[s];
+  if(s==='pos')setTimeout(()=>document.getElementById('q').focus(),50);}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.s));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!document.getElementById('login').classList.contains('hidden')){login();return}if(document.getElementById('app').classList.contains('hidden'))return;
+  if(e.key==='F1'){e.preventDefault();go('pos')}if(e.key==='F2'){e.preventDefault();go('returns')}if(e.key==='F3'){e.preventDefault();go('items')}if(e.key==='F10'){e.preventDefault();finish('print')}if(e.key==='Escape')document.querySelectorAll('.modal-bg').forEach(m=>m.classList.add('hidden'));});
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' • 14/12/2026'}tick();setInterval(tick,1000);
+
+function stockChip(i){if(i.qty<=0)return '<span class="stock-badge chip r">خلص</span>';if(i.qty<i.min)return `<span class="stock-badge chip a">${i.qty} — قرب يخلص</span>`;return `<span class="num" style="font-weight:700">${i.qty}</span>`}
+/* ---- POS ---- */
+const q=document.getElementById('q'),resBox=document.getElementById('results');
+function match(i,s){s=s.trim().toLowerCase();if(!s)return false;return (i.code+' '+i.oem+' '+i.oem.replace(/\s/g,'')+' '+i.name+' '+i.fit+' '+i.cat).toLowerCase().includes(s)}
+function renderRes(){const s=q.value;const r=ITEMS.filter(i=>match(i,s));if(!s.trim()){resBox.classList.add('hidden');return}
+  resBox.classList.remove('hidden');if(!r.length){resBox.innerHTML='<div class="empty">مفيش صنف بالاسم ده</div>';return}
+  selRes=Math.min(selRes,r.length-1);
+  resBox.innerHTML=r.map((i,k)=>`<div class="res ${k===selRes?'act':''}" onclick="addItem('${i.code}')"><span class="num muted">${i.code}</span><div><div class="nm">${i.name}</div><div class="fit"><span class="mono">${i.oem}</span> • ${i.fit} • رف ${i.shelf}</div></div><div>${stockChip(i)}</div><b class="num">${fmt(i[priceType])}</b></div>`).join('');}
+q.addEventListener('input',()=>{selRes=0;renderRes()});
+q.addEventListener('keydown',e=>{const r=ITEMS.filter(i=>match(i,q.value));if(e.key==='ArrowDown'){selRes=Math.min(selRes+1,r.length-1);renderRes();e.preventDefault()}if(e.key==='ArrowUp'){selRes=Math.max(selRes-1,0);renderRes();e.preventDefault()}if(e.key==='Enter'&&r[selRes])addItem(r[selRes].code)});
+function tryQ(s){q.value=s;selRes=0;renderRes();q.focus()}
+function addItem(code){const it=ITEMS.find(i=>i.code===code);const ex=cart.find(c=>c.code===code);if(ex)ex.n++;else cart.push({code,n:1});q.value='';resBox.classList.add('hidden');renderCart();q.focus()}
+function price(i){return i[priceType]}
+function renderCart(){const body=document.getElementById('cart');document.getElementById('cartEmpty').classList.toggle('hidden',cart.length>0);
+  let sub=0,cnt=0,cost=0;
+  body.innerHTML=cart.map((c,k)=>{const i=ITEMS.find(x=>x.code===c.code);const t=price(i)*c.n;sub+=t;cnt+=c.n;cost+=i.cost*c.n;
+    const warn=c.n>i.qty?`<div style="color:var(--red);font-size:11px">⚠ الموجود ${i.qty} بس</div>`:'';
+    return `<tr><td class="muted">${k+1}</td><td class="num">${i.code}</td><td><b>${i.name}</b><div class="muted mono" style="font-size:11px">${i.oem}</div></td><td>${i.shelf}</td><td><span class="qty"><button onclick="chg(${k},1)">+</button><span>${c.n}</span><button onclick="chg(${k},-1)">−</button></span>${warn}</td><td class="num">${fmt(price(i))}</td><td class="num"><b>${fmt(t)}</b></td><td><button class="x" onclick="cart.splice(${k},1);renderCart()"><i data-i="x"></i></button></td></tr>`}).join('');
+  const d=+String(document.getElementById('disc').value).replace(/,/g,'')||0;const tot=sub-d;
+  document.getElementById('tCount').textContent=cnt;document.getElementById('tSub').textContent=fmt(sub);document.getElementById('tTotal').textContent=fmt(tot)+' ج.م';
+  document.getElementById('tProfit').textContent=fmt(tot-cost);
+  const paid=document.getElementById('paid');if(!paid.dataset.touched)paid.value=tot;calcRest();}
+function chg(k,d){cart[k].n+=d;if(cart[k].n<=0)cart.splice(k,1);renderCart()}
+function total(){let s=0;cart.forEach(c=>{s+=price(ITEMS.find(i=>i.code===c.code))*c.n});return s-(+String(document.getElementById('disc').value).replace(/,/g,'')||0)}
+function calcRest(){const p=+String(document.getElementById('paid').value).replace(/,/g,'')||0;document.getElementById('rest').value=fmt(total()-p)}
+document.getElementById('paid').addEventListener('input',e=>{e.target.dataset.touched=1;calcRest()});
+document.getElementById('disc').addEventListener('input',renderCart);
+document.querySelectorAll('#priceType button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#priceType button').forEach(x=>x.classList.remove('on'));b.classList.add('on');priceType=b.dataset.t;renderCart();renderRes()});
+document.querySelectorAll('.seg').forEach(seg=>{if(seg.id==='priceType')return;seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}))});
+function clearCart(){cart=[];delete document.getElementById('paid').dataset.touched;document.getElementById('disc').value=0;renderCart()}
+function finish(mode){if(!cart.length){alert('ضيف أصناف الأول');return}
+  const tot=total();const paid=+String(document.getElementById('paid').value).replace(/,/g,'')||0;
+  const lines=cart.map(c=>{const i=ITEMS.find(x=>x.code===c.code);return {i,n:c.n,t:price(i)*c.n}});
+  document.getElementById('receipt').innerHTML=`<h4>العوامي لقطع غيار السيارات</h4><div class="c">فولكس • سكودا • سيات • أودي</div><div class="c">الإسماعيلية — شارع الغابة أمام الكرافانات</div><div class="c">ت: 01210119077 (واتساب)</div><hr>
+   <div>فاتورة رقم: 10453 &nbsp; ${new Date().toLocaleDateString('en-GB')}</div><div>العميل: ${document.getElementById('custSel').selectedOptions[0].text.split('(')[0]}</div><div>البائع: ${role==='owner'?'الحاج محمد':'أحمد'}</div><hr>
+   <table><tr><th>الصنف</th><th>عدد</th><th>سعر</th><th>إجمالي</th></tr>${lines.map(l=>`<tr><td>${l.i.name}</td><td>${l.n}</td><td>${fmt(price(l.i))}</td><td>${fmt(l.t)}</td></tr>`).join('')}</table><hr>
+   <div style="display:flex;justify-content:space-between"><b>الإجمالي</b><b>${fmt(tot)} ج.م</b></div><div style="display:flex;justify-content:space-between"><span>دفع</span><span>${fmt(paid)}</span></div><div style="display:flex;justify-content:space-between"><span>متبقي</span><span>${fmt(tot-paid)}</span></div><hr>
+   <div class="c">البضاعة المباعة ترد خلال 14 يوم بحالتها</div><div class="c">شكراً لتعاملكم معنا</div><div class="c" style="font-family:monospace;letter-spacing:2px;margin-top:6px">||| |||| || ||| 10453</div>`;
+  document.getElementById('waMsg').textContent=`أهلاً بحضرتك 👋\nفاتورتك من العوامي لقطع غيار السيارات\nرقم: 10453 — ${new Date().toLocaleDateString('en-GB')}\n\n${lines.map(l=>`• ${l.i.name} × ${l.n} = ${fmt(l.t)}`).join('\n')}\n\nالإجمالي: ${fmt(tot)} ج.م\nالمدفوع: ${fmt(paid)} ج.م${tot-paid>0?`\nالمتبقي: ${fmt(tot-paid)} ج.م`:''}\n\n📍 شارع الغابة — الإسماعيلية\n📞 01210119077`;
+  document.getElementById('doneTitle').textContent=mode==='wa'?'تم الحفظ — جاهزة للإرسال على الواتساب':'تم حفظ الفاتورة — جاهزة للطباعة';
+  document.getElementById('mDone').classList.remove('hidden');}
+/* ---- items ---- */
+const cats=[...new Set(ITEMS.map(i=>i.cat))];document.getElementById('icat').innerHTML+=cats.map(c=>`<option>${c}</option>`).join('');
+['جولف 6','جولف 7','باسات B7','أوكتافيا A7','بولو','ليون','A3'].forEach(m=>document.getElementById('imodel').innerHTML+=`<option>${m}</option>`);
+function renderItems(){const s=document.getElementById('iq').value,c=document.getElementById('icat').value,m=document.getElementById('imodel').value,low=document.getElementById('ilow').checked;
+  document.getElementById('itemRows').innerHTML=ITEMS.filter(i=>(!s||match(i,s))&&(!c||i.cat===c)&&(!m||i.fit.includes(m))&&(!low||i.qty<i.min)).map(i=>`<tr><td class="num">${i.code}</td><td class="mono" style="font-size:.78rem;white-space:nowrap">${i.oem}</td><td><b>${i.name}</b><div class="muted" style="font-size:.8rem">${i.fit}</div></td><td style="white-space:nowrap">${i.cat}</td><td class="num">${i.shelf}</td><td>${stockChip(i)}</td><td class="num owner-only">${fmt(i.cost)}</td><td class="num">${fmt(i.whole)}</td><td class="num">${fmt(i.retail)}</td><td style="white-space:nowrap"><button class="btn sm owner-only" onclick="openItem()">تعديل</button> <button class="btn sm">حركة</button></td></tr>`).join('');}
+const lows=ITEMS.filter(i=>i.qty<i.min);document.getElementById('lowCount').textContent=lows.length;
+document.getElementById('lowList').innerHTML=lows.map(i=>`<div class="alert-row"><span class="num muted">${i.code}</span><b>${i.name}</b><span class="sp"></span>${stockChip(i)}<span class="muted" style="font-size:12px">الحد ${i.min}</span><button class="btn sm owner-only" onclick="go('purchases')">اطلب</button></div>`).join('');
+/* ---- count ---- */
+const COUNT=[['1253',14,14],['1260',3,2],['2210',42,44],['2235',2,2]];
+document.getElementById('countRows').innerHTML=COUNT.map(([c,sys,act])=>{const i=ITEMS.find(x=>x.code===c);const d=act-sys;return `<tr><td class="num">${c}</td><td>${i.name}</td><td>${i.shelf}</td><td class="num">${sys}</td><td><input class="inp num" value="${act}" style="width:70px;padding:4px"></td><td class="${d>0?'diff-pos':d<0?'diff-neg':''}">${d>0?'+':''}${d}</td><td class="num ${d<0?'diff-neg':''}">${fmt(d*i.cost)}</td></tr>`}).join('');
+/* ---- invoices ---- */
+function renderInvoices(){const own=role==='owner';const rows=[[10452,'05:12','بيع','عميل نقدي','أحمد',1250,1250,0,340],[10451,'04:40','بيع','ورشة الأمل — م. سيد','أحمد',4800,3000,1800,1100],[10450,'03:58','بيع','عميل نقدي','الحاج محمد',400,400,0,120],[10449,'02:30','مرتجع','مركز النور','الحاج محمد',-400,-400,0,-120]];
+  document.getElementById('invRows').innerHTML=rows.map(r=>`<tr><td class="num">#${r[0]}</td><td>${r[1]}</td><td>${r[2]==='مرتجع'?'<span class="chip r">مرتجع</span>':'<span class="chip g">بيع</span>'}</td><td>${r[3]}</td><td>${r[4]}</td><td class="num">${fmt(r[5])}</td><td class="num">${fmt(r[6])}</td><td class="num">${r[7]?`<b style="color:var(--red)">${fmt(r[7])}</b>`:'0'}</td><td class="num owner-only">${fmt(r[8])}</td><td><button class="btn sm">عرض</button> <button class="btn sm"><i data-i="print"></i></button> <button class="btn sm wa"><i data-i="chat"></i></button> ${own?'<button class="btn sm danger">مسح</button>':'<button class="btn sm" disabled title="لصاحب المحل بس"><i data-i="lock"></i> مسح</button>'}</td></tr>`).join('');}
+/* ---- reports ---- */
+const DAYS=[['سبت',21000,5600],['حد',18500,4900],['اتنين',24300,6400],['تلات',19800,5300],['أربع',27200,7300],['خميس',25350,6900],['جمعة',28150,8200]];
+const mx=Math.max(...DAYS.map(d=>d[1]));
+document.getElementById('bars').innerHTML=DAYS.map(d=>`<div class="b"><div style="display:flex;gap:3px;width:100%;align-items:flex-end;height:150px"><i style="height:${d[1]/mx*100}%" title="${fmt(d[1])}"></i><i class="p" style="height:${d[2]/mx*100}%" title="${fmt(d[2])}"></i></div><span>${d[0]}</span></div>`).join('');
+const CB=[['فرامل وتيل',41200],['كاتينة وسير',33800],['فلاتر',24500],['عفشة ومقصات',22100],['بوجيهات',19600],['تبريد',14300]];
+document.getElementById('catBars').innerHTML=CB.map(c=>`<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${c[0]}</span><span class="num">${fmt(c[1])}</span></div><div class="bar-bg"><div style="width:${c[1]/CB[0][1]*100}%;background:var(--brand);height:8px;border-radius:4px"></div></div></div>`).join('');
+/* ---- perms ---- */
+const P=[['البيع وطباعة الفاتورة',1,1],['إرسال الفاتورة واتساب',1,1],['مرتجع',1,1],['خصم على الفاتورة',1,'لحد 5%'],['البيع بسعر الجملة',1,1],['البيع آجل',1,0],['تسجيل نثريات',1,1],['شوف سعر الشراء والمكسب',1,0],['تعديل/مسح فاتورة',1,0],['إضافة وتعديل الأصناف والأسعار',1,0],['فاتورة وارد والموردين',1,0],['الجرد',1,0],['التقارير',1,0],['إقفال الوردية',1,1],['المستخدمين والإعدادات',1,0]];
+document.getElementById('permRows').innerHTML=P.map(p=>`<tr><td>${p[0]}</td>${[p[1],p[2]].map(v=>`<td>${v===1?'<input type="checkbox" checked>':v===0?'<input type="checkbox">':`<span class="chip a">${v}</span>`}</td>`).join('')}</tr>`).join('');
+/* ---- misc ---- */
+function drawerDiff(){const a=+String(document.getElementById('actual').value).replace(/,/g,'')||0;const d=a-25550;const el=document.getElementById('ddiff');el.textContent=(d>0?'+':'')+fmt(d)+(d<0?' (عجز)':d>0?' (زيادة)':' — مظبوط');el.className='num '+(d<0?'diff-neg':d>0?'diff-pos':'')}
+function openItem(){document.getElementById('mItem').classList.remove('hidden')}
+function openExpense(){document.getElementById('mExp').classList.remove('hidden')}
+function closeM(id){document.getElementById(id).classList.add('hidden')}
+renderItems();renderCart();renderInvoices();drawerDiff();hydrate();
+</script>
+</body>
+</html>

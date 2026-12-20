@@ -1,0 +1,23 @@
+{
+  "name": "alawami-system",
+  "private": true,
+  "version": "0.1.0",
+  "description": "سيستم محل العوامي لقطع غيار السيارات — كاشير ومخزن ومشتريات",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "seed:admin": "npm run seed:admin -w backend",
+    "dev:memory": "npm run dev:memory -w backend",
+    "seed:demo": "npm run seed:demo -w backend"
+  }
+}
